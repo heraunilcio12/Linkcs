@@ -1,0 +1,26 @@
+using UnityEngine;
+
+[RequireComponent(typeof(Collider))]
+public class NetImpactTrigger : MonoBehaviour
+{
+    public MobileGoalNet goalNet;
+    public float minSpeedToTrigger = 1.5f;
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (goalNet == null) return;
+
+        // Procura Rigidbody na bola ou no objeto pai
+        Rigidbody rb = other.attachedRigidbody;
+        if (rb == null) return;
+
+        if (rb.linearVelocity.magnitude >= minSpeedToTrigger)
+        {
+            Vector3 hitPoint = other.ClosestPoint(transform.position);
+            goalNet.OnBallHitNet(hitPoint, rb.linearVelocity);
+        }
+    }
+}
+
+
+
