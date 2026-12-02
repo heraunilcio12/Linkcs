@@ -1,79 +1,25 @@
- <!DOCTYPE html>
-<html lang="pt">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prototipo Campo de Futebol</title>
-    <style>
-        body {
-            margin: 0;
-            overflow: hidden;
-            background-color: #2e7d32;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        #field {
-            width: 90vw;
-            height: 50vw;
-            border: 3px solid white;
-            background-color: #4caf50;
-            position: relative;
-            box-shadow: 0 0 20px rgba(0,0,0,0.5);
-        }
-        #midline {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 50%;
-            width: 2px;
-            background-color: white;
-            transform: translateX(-50%);
-        }
-        #center-circle {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 15vw;
-            height: 15vw;
-            border: 2px solid white;
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-        }
-        .goal {
-            position: absolute;
-            top: 35%;
-            width: 4%;
-            height: 30%;
-            border: 2px solid white;
-            background-color: rgba(255,255,255,0.1);
-        }
-        #left-goal { left: 0; }
-        #right-goal { right: 0; }
-        #ball {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 4vw;
-            height: 4vw;
-            background-color: white;
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
-        }
-    </style>
-</head>
-<body>
+ 
+    using UnityEngine;
 
-<div id="field">
-    <div id="midline"></div>
-    <div id="center-circle"></div>
-    <div id="left-goal" class="goal"></div>
-    <div id="right-goal" class="goal"></div>
-    <div id="ball"></div>
-</div>
+[RequireComponent(typeof(Collider))]
+public class NetImpactTrigger : MonoBehaviour
+{
+    public MobileGoalNet goalNet;
+    public float minSpeedToTrigger = 1.5f;
 
-</body>
-</html>
+    private void OnTriggerEnter(Collider other)
+    {
+        if (goalNet == null) return;
+
+        // Procura Rigidbody na bola ou no objeto pai
+        Rigidbody rb = other.attachedRigidbody;
+        if (rb == null) return;
+
+        if (rb.linearVelocity.magnitude >= minSpeedToTrigger)
+        {
+            Vector3 hitPoint = other.ClosestPoint(transform.position);
+            goalNet.OnBallHitNet(hitPoint, rb.linearVelocity);
+        }
+    }
+}
 
